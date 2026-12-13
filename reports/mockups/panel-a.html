@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BiliBlocker · UI 设计稿</title>
+<style>
+  :root{
+    --bg:#16171a; --panel:#1b1c20; --surface:#22242a; --surface-2:#272a31;
+    --line:#2c2f36; --line-soft:#24272d;
+    --text:#e9eaee; --text-2:#a4a9b4; --text-3:#71767f;
+    --pink:#fb7299; --pink-dim:rgba(251,114,153,.14); --pink-line:rgba(251,114,153,.38);
+    --green:#4cc38a; --amber:#e5a54b; --blue:#5aa9e6;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:#18191c; color:var(--text);
+    font:13px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{display:flex;min-height:100vh}
+  /* —— 背景：假装是 B 站首页 —— */
+  .site{flex:1;min-width:0}
+  .nav{height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #232529;background:#1b1c1f}
+  .nav b{color:var(--pink);font-size:16px;letter-spacing:.2px}
+  .nav span{color:#84898f;font-size:13px}
+  .feed{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px 22px;opacity:.55}
+  .card{background:#202226;border-radius:10px;overflow:hidden}
+  .thumb{height:112px;background:linear-gradient(135deg,#262931,#33373f)}
+  .cbody{padding:9px 10px 12px}
+  .cbody h3{margin:0;font-size:13px;font-weight:500;line-height:1.45;color:#cfd3da}
+  .cbody .m{margin-top:6px;font-size:11px;color:#70757d}
+
+  /* —— 面板 —— */
+  .panel{
+    width:420px;flex:0 0 420px;background:var(--panel);border-left:1px solid var(--line);
+    display:flex;flex-direction:column;height:100vh;
+    box-shadow:-24px 0 60px rgba(0,0,0,.45);
+  }
+  .phead{display:flex;align-items:center;gap:9px;padding:14px 16px 12px}
+  .logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(160deg,#fb7299,#d4517a);display:grid;place-items:center}
+  .logo svg{width:13px;height:13px}
+  .pname{font-size:13px;font-weight:600;letter-spacing:.3px}
+  .pstate{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-3)}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(76,195,138,.12)}
+  .spacer{flex:1}
+  .iconbtn{width:26px;height:26px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text-3);display:grid;place-items:center;cursor:pointer}
+  .iconbtn:hover{background:var(--surface);color:var(--text-2)}
+
+  /* 分段控件 */
+  .seg{margin:0 16px 4px;padding:3px;background:#141518;border:1px solid var(--line-soft);border-radius:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--text-3);font:inherit;font-size:12px;
+    padding:6px 0;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .seg button.on{background:var(--surface-2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+  .seg svg{width:13px;height:13px;opacity:.9}
+
+  .body{flex:1;overflow:hidden;padding:12px 16px 0}
+  .scroll{height:100%;overflow:auto;padding-bottom:18px}
+  .scroll::-webkit-scrollbar{width:8px}
+  .scroll::-webkit-scrollbar-thumb{background:#2f323a;border-radius:8px}
+
+  /* 卡片 */
+  .card1{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px}
+  .card1 + .card1{margin-top:10px}
+  .eyebrow{font-size:11px;letter-spacing:.4px;color:var(--text-3);text-transform:none}
+  .huge{font-variant-numeric:tabular-nums;font-size:30px;font-weight:650;letter-spacing:-.5px;line-height:1.15;margin:4px 0 2px}
+  .huge small{font-size:12px;font-weight:500;color:var(--text-3);margin-left:6px;letter-spacing:0}
+  .trend{font-size:11px;color:var(--green)}
+  .trend.down{color:var(--amber)}
+
+  .bar{height:6px;border-radius:6px;overflow:hidden;display:flex;gap:2px;margin:12px 0 9px;background:#2a2d34}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--text-2)}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .sw{width:7px;height:7px;border-radius:2px}
+
+  .sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px}
+  .sect h4{margin:0;font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.2px}
+  .sect .more{margin-left:auto;font-size:11px;color:var(--text-3);cursor:pointer}
+  .sect .more:hover{color:var(--pink)}
+
+  /* 命中行 */
+  .hit{display:flex;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line-soft)}
+  .hit:last-child{border-bottom:0}
+  .hit .ico{width:22px;height:22px;border-radius:6px;background:var(--pink-dim);display:grid;place-items:center;flex:0 0 22px;margin-top:1px}
+  .hit .ico svg{width:11px;height:11px;stroke:var(--pink)}
+  .hit .txt{min-width:0;flex:1}
+  .hit .t{font-size:12.5px;line-height:1.45;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;cursor:pointer}
+  .hit:hover .t{-webkit-line-clamp:3;color:#fff}
+  .hit .meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--text-3);min-width:0}
+  .tag{font-size:10.5px;padding:1px 6px;border-radius:5px;background:#2a2d34;color:var(--text-2);white-space:nowrap}
+  .tag.zh{background:var(--pink-dim);color:#ffa8bf}
+  .tag.rule{background:rgba(90,169,230,.14);color:#8cc6f0}
+  .tag.up{background:rgba(229,165,75,.14);color:#e9bd7d}
+  .score{color:var(--text-3);font-variant-numeric:tabular-nums}
+  .allow{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text-3);font:inherit;font-size:11px;padding:3px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .allow:hover{border-color:var(--pink-line);color:var(--pink)}
+
+  /* 题库行 */
+  .pool{display:flex;align-items:center;gap:10px}
+  .pool .n{font-variant-numeric:tabular-nums;font-weight:600}
+  .pool .sub{font-size:11px;color:var(--text-3)}
+  .btn{appearance:none;font:inherit;font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+  .btn.sm{padding:4px 10px;font-size:11.5px}
+  .btn.pink{background:var(--pink);border-color:var(--pink);color:#2a0d15;font-weight:600}
+  .btn.ghost{background:transparent}
+
+  /* 快速添加 */
+  .quick{display:flex;gap:8px}
+  .quick input{
+    flex:1;min-width:0;background:#141518;border:1px solid var(--line);border-radius:9px;color:var(--text);
+    font:inherit;font-size:12px;padding:8px 11px;outline:none;
+  }
+  .quick input::placeholder{color:#5f646d}
+  .quick input:focus{border-color:var(--pink-line)}
+
+  /* 分组 */
+  .group{border:1px solid var(--line-soft);border-radius:11px;background:var(--surface);margin-top:8px;overflow:hidden}
+  .ghead{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+  .ghead .gname{font-size:12.5px;font-weight:600}
+  .ghead .count{font-size:10.5px;color:var(--text-3);background:#2a2d34;border-radius:5px;padding:1px 6px;font-variant-numeric:tabular-nums}
+  .ghead .chev{margin-left:auto;color:var(--text-3)}
+  .ghead svg{width:12px;height:12px}
+  .gbody{padding:0 11px 11px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 7px 3px 9px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
+  .chip i{color:#5c616a;font-style:normal;cursor:pointer;font-size:12px;line-height:1}
+  .chip:hover i{color:var(--pink)}
+  .empty{color:#5f646d;font-size:11.5px;padding:2px 0}
+
+  /* 开关行 */
+  .row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line-soft)}
+  .row:last-child{border-bottom:0}
+  .row .label{font-size:12.5px}
+  .row .desc{font-size:11px;color:var(--text-3);margin-top:1px}
+  .row .spacer{flex:1}
+  .tgl{width:34px;height:19px;border-radius:999px;background:#3a3e46;position:relative;flex:0 0 34px;cursor:pointer;transition:background .15s}
+  .tgl::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#e9eaee;transition:transform .15s}
+  .tgl.on{background:var(--pink)}
+  .tgl.on::after{transform:translateX(15px);background:#fff}
+
+  /* 强度 */
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+  .mode{border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center;cursor:pointer;background:#1e2025}
+  .mode.on{border-color:var(--pink-line);background:var(--pink-dim)}
+  .mode b{display:block;font-size:12px;font-weight:600}
+  .mode span{display:block;font-size:10.5px;color:var(--text-3);margin-top:2px;font-variant-numeric:tabular-nums}
+
+  .foot{padding:10px 16px;border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3)}
+  .foot .v{font-variant-numeric:tabular-nums}
+
+  /* —— 页面里的胶囊 —— */
+  .pill{
+    position:fixed;right:20px;bottom:96px;display:flex;align-items:center;gap:7px;
+    background:rgba(27,28,32,.94);border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px 7px 11px;font-size:11.5px;color:var(--text-2);
+    box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:blur(8px);
+  }
+  .pill b{color:var(--text);font-variant-numeric:tabular-nums;font-size:12.5px}
+  .pill .ring{width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--pink) 40%,#2f323a 0);display:grid;place-items:center}
+  .pill .ring::after{content:"";width:11px;height:11px;border-radius:50%;background:#1b1c20}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="site">
+    <div class="nav"><b>bilibili</b><span>首页</span><span>番剧</span><span>直播</span><span>游戏中心</span></div>
+    <div class="feed" id="feed"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6l7-3z"/></svg></div>
+      <div>
+        <div class="pname">BiliBlocker</div>
+      </div>
+      <div class="pstate"><span class="dot"></span>运行中</div>
+      <div class="spacer"></div>
+      <button class="iconbtn" title="关闭"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <div class="seg">
+      <button class="on" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>概览</button>
+      <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>拦截</button>
+      <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h11M19 7h1M4 17h5M13 17h7"/><circle cx="17" cy="7" r="2.2"/><circle cx="11" cy="17" r="2.2"/></svg>规则</button>
+      <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>设置</button>
+    </div>
+
+    <div class="body">
+      <!-- ============ 概览 ============ -->
+      <div class="scroll" id="pane-overview">
+        <!-- 播放页才出现：当前视频 + 一键处置 -->
+        <div class="card1 hidden" id="current" style="border-color:var(--pink-line)">
+          <div class="eyebrow">正在看</div>
+          <div style="font-size:13px;line-height:1.5;margin:5px 0 2px">【搬运】如何看待「AI 取代程序员」的说法？</div>
+          <div class="meta" style="display:flex;gap:6px;font-size:11px;color:var(--text-3);margin-bottom:10px">
+            <span>某个搬运UP</span><span>·</span><span>12.3 万播放</span><span>·</span><span>科技 › 人工智能</span>
+          </div>
+          <div style="display:flex;gap:7px">
+            <button class="btn pink sm">屏蔽此 UP</button>
+            <button class="btn sm ghost">不看这个</button>
+            <button class="btn sm ghost" style="margin-left:auto">打开</button>
+          </div>
+        </div>
+
+        <div class="card1">
+          <div class="eyebrow">今天已拦截</div>
+          <div class="huge">37<small>条</small></div>
+          <div class="trend">↑ 比昨天多 12 条</div>
+          <div class="bar">
+            <i style="width:57%;background:var(--pink)"></i>
+            <i style="width:27%;background:var(--blue)"></i>
+            <i style="width:16%;background:var(--amber)"></i>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--pink)"></i>知乎搬运 <b>21</b></span>
+            <span><i class="sw" style="background:var(--blue)"></i>规则命中 <b>10</b></span>
+            <span><i class="sw" style="background:var(--amber)"></i>广告/直播 <b>6</b></span>
+          </div>
+        </div>
+
+        <div class="sect"><h4>最近拦截</h4><span class="more">全部 →</span></div>
+        <div class="card1" style="padding:4px 14px">
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt">
+              <div class="t">【搬运】如何看待「AI 取代程序员」的说法？</div>
+              <div class="meta"><span class="tag zh">知乎题库</span><span class="score">1.00 exact</span></div>
+            </div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt">
+              <div class="t">四千元冰柜被「仅退款」，商家跨千里发现商品仍在使用</div>
+              <div class="meta"><span class="tag zh">知乎题库</span><span class="score">0.93 cover</span></div>
+            </div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt">
+              <div class="t">这家手游又又又送十连了！点击领取你的专属福利</div>
+              <div class="meta"><span class="tag rule">关键词</span><span class="score">「送十连」</span></div>
+            </div>
+            <button class="allow">放行</button>
+          </div>
+        </div>
+
+        <div class="sect"><h4>题库</h4></div>
+        <div class="card1">
+          <div class="pool">
+            <div>
+              <div class="n">621 条</div>
+              <div class="sub">3 分钟前同步 · 30 天窗口</div>
+            </div>
+            <div class="spacer" style="flex:1"></div>
+            <button class="btn sm ghost">立即同步</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 拦截 ============ -->
+      <div class="scroll hidden" id="pane-log">
+        <div class="quick" style="margin-bottom:10px">
+          <input placeholder="搜索标题 / UP / 关键词…">
+        </div>
+        <div class="card1" style="padding:4px 14px">
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt"><div class="t">【搬运】如何看待「AI 取代程序员」的说法？</div>
+              <div class="meta"><span class="tag zh">知乎题库</span><span class="score">1.00 exact</span><span class="score">· 10:24</span><span class="tag">网络层</span></div></div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt"><div class="t">为什么现在的年轻人不愿意结婚了？</div>
+              <div class="meta"><span class="tag up">UP 库</span><span class="score">UID 7001 · 搬运 UP</span><span class="score">· 10:22</span></div></div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt"><div class="t">S16 瑞士轮 BLG 2:0 淘汰 HLE 晋级八强</div>
+              <div class="meta"><span class="tag rule">分区</span><span class="score">游戏 › 电子竞技</span><span class="score">· 10:19</span><span class="tag">DOM 兜底</span></div></div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt"><div class="t">古代穷人为什么不搬到海边去？</div>
+              <div class="meta"><span class="tag zh">知乎题库</span><span class="score">0.86 dice</span><span class="score">· 10:15</span><span class="tag">网络层</span></div></div>
+            <button class="allow">放行</button>
+          </div>
+          <div class="hit">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="txt"><div class="t">【广告】点击就送！0 元抽全英雄皮肤</div>
+              <div class="meta"><span class="tag rule">广告卡</span><span class="score">自动识别</span><span class="score">· 10:12</span></div></div>
+            <button class="allow">放行</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 规则 ============ -->
+      <div class="scroll hidden" id="pane-rules">
+        <div class="quick">
+          <input placeholder="粘贴标题 / BV 号 / UP 名 / 正则…">
+          <button class="btn pink">添加</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-3);margin:7px 2px 0">自动识别类型：BV 号 → 屏蔽单视频，纯数字 → UID，/…/ → 正则，其余按标题关键词</div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l9-2v11"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/></svg><span class="gname">标题关键词</span><span class="count">6</span><span class="chev">⌄</span></div>
+          <div class="gbody">
+            <span class="chip">送十连<i>×</i></span><span class="chip">点击领取<i>×</i></span><span class="chip">引战<i>×</i></span>
+            <span class="chip">/震惊[！!]/<i>×</i></span><span class="chip">标题党<i>×</i></span><span class="chip">AI 总结<i>×</i></span>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span class="gname">UP 主 / UID</span><span class="count">3</span><span class="chev">⌄</span></div>
+          <div class="gbody"><span class="chip">7001 某个搬运UP<i>×</i></span><span class="chip">库洛索<i>×</i></span></div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 10h3M8 14h5"/></svg><span class="gname">BV 号</span><span class="count">2</span><span class="chev">⌄</span></div>
+          <div class="gbody"><span class="chip">BV1xx411c7XX<i>×</i></span><span class="chip">BV1yy411c7ZZ<i>×</i></span></div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M19 7h1M4 17h5M13 17h7"/><circle cx="17" cy="7" r="2.2"/><circle cx="11" cy="17" r="2.2"/></svg><span class="gname">数值阈值</span><span class="count">2</span><span class="chev">⌄</span></div>
+          <div class="gbody"><span class="chip">播放量 &lt; 1000<i>×</i></span><span class="chip">时长 &lt; 30 秒<i>×</i></span></div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.4 6.2L21 10l-5 4.3L17.5 21 12 17.7 6.5 21 8 14.3 3 10l6.6-.8L12 3z"/></svg><span class="gname">卡片类型</span><span class="chev">⌄</span></div>
+          <div class="gbody" style="display:block">
+            <div class="row"><div><div class="label">广告 / 推广卡</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+            <div class="row"><div><div class="label">信息流直播卡</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+            <div class="row"><div><div class="label">搜索框热词</div></div><div class="spacer"></div><div class="tgl"></div></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8h14M5 16h14"/></svg><span class="gname">白名单</span><span class="count">1</span><span class="chev">⌄</span></div>
+          <div class="gbody"><span class="chip">影视飓风<i>×</i></span></div>
+        </div>
+      </div>
+
+      <!-- ============ 设置 ============ -->
+      <div class="scroll hidden" id="pane-settings">
+        <div class="card1">
+          <div class="eyebrow">知乎搬运匹配强度</div>
+          <div class="modes">
+            <div class="mode on"><b>保守</b><span>0.86</span></div>
+            <div class="mode"><b>标准</b><span>0.78</span></div>
+            <div class="mode"><b>激进</b><span>0.66</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:8px">只影响「知乎题库」这一路；关键词与 UP 规则不受影响。</div>
+        </div>
+
+        <div class="sect"><h4>通用</h4></div>
+        <div class="card1" style="padding:4px 14px">
+          <div class="row"><div><div class="label">启用拦截</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+          <div class="row"><div><div class="label">匿名贡献 UP 编号</div><div class="desc">只上传 mid 与昵称，不含任何账号信息</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+          <div class="row"><div><div class="label">卡片上显示「屏蔽此 UP」</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+        </div>
+
+        <div class="sect"><h4>题库同步</h4></div>
+        <div class="card1" style="padding:4px 14px">
+          <div class="row"><div><div class="label">自动同步</div><div class="desc">每天一次，来源 GitHub CDN</div></div><div class="spacer"></div><div class="tgl on"></div></div>
+          <div class="row"><div><div class="label">保留天数</div></div><div class="spacer"></div><span class="score">30 天</span></div>
+          <div class="row"><div><div class="label">条目上限</div></div><div class="spacer"></div><span class="score">12000</span></div>
+        </div>
+
+        <div class="sect"><h4>数据</h4></div>
+        <div class="card1" style="padding:12px 14px">
+          <div style="display:flex;gap:8px">
+            <button class="btn sm ghost">导出配置</button>
+            <button class="btn sm ghost">导入配置</button>
+            <button class="btn sm ghost">重置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot"><span class="v">BiliBlocker v1.0.0</span><span style="flex:1"></span><span>网络层 + DOM 兜底</span></div>
+  </div>
+
+  <!-- 页面里的胶囊：面板展开时隐藏，两者不同时出现 -->
+  <div class="pill hidden" id="pill"><span class="ring"></span>今天拦截 <b>37</b></div>
+</div>
+
+<script>
+  const feed = document.getElementById('feed');
+  const titles = [
+    ['【搬运】如何看待「AI 取代程序员」的说法？','12.3万播放 · 10:24'],
+    ['【原神】4.2 版本全角色配队思路','8.7万播放 · 10:22'],
+    ['四千元冰柜被「仅退款」，商家跨千里发现商品仍在使用','23.1万播放 · 10:19'],
+    ['为什么现在的年轻人不愿意结婚了？','45.6万播放 · 10:15'],
+    ['S16 瑞士轮 BLG 2:0 淘汰 HLE 晋级八强','67.2万播放 · 10:12'],
+    ['古代穷人为什么不搬到海边去？','9.8万播放 · 10:08'],
+    ['【开箱】新买的机械键盘，这声音你受得了吗','3.2万播放 · 10:02'],
+    ['语言学中有哪些类似「哈基米」的现象？','5.5万播放 · 09:58'],
+    ['这家手游又又又送十连了！点击领取专属福利','1.1万播放 · 09:51'],
+  ];
+  for (const [t, m] of titles) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div class="thumb"></div><div class="cbody"><h3>' + t + '</h3><div class="m">' + m + '</div></div>';
+    feed.appendChild(el);
+  }
+
+  const tabs = document.querySelectorAll('.seg button');
+  const panes = { overview: document.getElementById('pane-overview'), log: document.getElementById('pane-log'), rules: document.getElementById('pane-rules'), settings: document.getElementById('pane-settings') };
+  const apply = (name) => {
+    for (const b of tabs) b.classList.toggle('on', b.dataset.tab === name);
+    for (const [k, el] of Object.entries(panes)) el.classList.toggle('hidden', k !== name);
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => apply(b.dataset.tab)));
+  // closed：模拟「面板收起、只剩胶囊」的常态
+  if (location.hash === '#closed') {
+    document.querySelector('.panel').style.display = 'none';
+    document.getElementById('pill').classList.remove('hidden');
+  } else if (location.hash) {
+    apply(location.hash.slice(1));
+  }
+</script>
+</body>
+</html>
