@@ -121,9 +121,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/ConspiracyThorist/zhihu-b
 
 插件不上报任何数据：没有账号、没有设备标识、没有浏览记录。
 
-- 首次提交时会提示一次，之后不再打扰
-- 随时可在弹窗「高级设置 → 匿名贡献 UP」关闭
-- 关闭后点击「屏蔽此 UP」只写本地，不发任何请求
+- 点击卡片上的「屏蔽此 UP」只写本地 UP 库，不发任何网络请求
 
 网络请求涉及：B 站首页接口、知乎热榜接口、题库与 UP 库的两个 CDN。扩展权限为 `storage`、`alarms`、`sidePanel`，未申请 `cookies`，无法读取账号信息。
 
