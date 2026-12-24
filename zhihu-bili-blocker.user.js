@@ -19,8 +19,6 @@
 // @connect      api.zhihu.com
 // @connect      www.zhihu.com
 // @connect      gh-proxy.com
-// @connect      workers.dev
-// @connect      fcapp.run
 // @connect      fastly.jsdelivr.net
 // @connect      raw.githubusercontent.com
 // @license      MIT
@@ -778,11 +776,7 @@ a:hover > [data-zbb-up],
     remoteUpsUrls: [
       "https://gh-proxy.com/https://raw.githubusercontent.com/ConspiracyThorist/zhihu-bili-blocker/main/data/ups.json",
       "https://fastly.jsdelivr.net/gh/ConspiracyThorist/zhihu-bili-blocker@main/ups.json"
-    ],
-    // 静默贡献：只在用户手动拉黑时上报 mid，不带任何标识
-    contributeUps: true,
-    // 只保留国内端点：Cloudflare 的 workers.dev 在国内被 DNS 污染，留着只会白等超时。
-    upsEndpoints: ["https://zbb-ups-nwwblkigcf.cn-hangzhou.fcapp.run"]
+    ]
   };
   var MODES = [
     { id: "conservative", name: "保守", threshold: 0.86, hint: "只拦照搬" },
@@ -797,8 +791,7 @@ a:hover > [data-zbb-up],
     hot: "zbb:hot",
     records: "zbb:records",
     stats: "zbb:stats",
-    ups: "zbb:ups",
-    outbox: "zbb:outbox"
+    ups: "zbb:ups"
   };
   var RECORD_LIMIT = 50;
   var REMOTE_MAX_BYTES = 4 * 1024 * 1024;
@@ -1067,22 +1060,6 @@ a:hover > [data-zbb-up],
         info.textContent = cfg.getPoolInfo();
         body.append(info);
       }
-      if (cfg.getContribute && cfg.onContribute) {
-        const row = document.createElement("div");
-        row.className = "adv-row";
-        const label2 = document.createElement("span");
-        label2.textContent = "匿名贡献 UP";
-        const toggle = document.createElement("input");
-        toggle.type = "checkbox";
-        toggle.className = "adv-toggle";
-        toggle.checked = cfg.getContribute();
-        toggle.title = "手动屏蔽 UP 时把 UP 编号提交到公共库审核，可随时关闭";
-        toggle.addEventListener("change", () => {
-          cfg.onContribute?.(toggle.checked);
-        });
-        row.append(label2, toggle);
-        body.append(row);
-      }
       if (cfg.getSeedUrl || cfg.onSyncSeed) {
         const input = document.createElement("input");
         input.type = "text";
@@ -1275,27 +1252,6 @@ a:hover > [data-zbb-up],
     if (!state.settings.upBlockEnabled) return /* @__PURE__ */ new Set();
     return new Set(state.ups.entries.map((entry) => entry.mid));
   }
-  function submitUp(mid, name) {
-    if (!state.settings.contributeUps) return;
-    const endpoints = (state.settings.upsEndpoints ?? []).map((u) => u.trim().replace(/\/$/, "")).filter(Boolean);
-    if (endpoints.length === 0) return;
-    const attempt = (index) => {
-      if (index >= endpoints.length) return;
-      GM_xmlhttpRequest({
-        method: "POST",
-        url: `${endpoints[index]}/submit`,
-        timeout: 8e3,
-        headers: { "content-type": "application/json" },
-        data: JSON.stringify({ mid, name }),
-        onload: (res) => {
-          if (res.status < 200 || res.status >= 300) attempt(index + 1);
-        },
-        onerror: () => attempt(index + 1),
-        ontimeout: () => attempt(index + 1)
-      });
-    };
-    attempt(0);
-  }
   function addUp(mid, name) {
     if (state.ups.entries.some((entry) => entry.mid === mid)) return;
     state.ups = {
@@ -1303,7 +1259,6 @@ a:hover > [data-zbb-up],
       updatedAt: Date.now()
     };
     writeJson(KEYS.ups, state.ups);
-    submitUp(mid, name);
     widget?.refresh();
   }
   var sessionHits = 0;
@@ -1561,11 +1516,6 @@ a:hover > [data-zbb-up],
           state.settings = { ...state.settings, remoteSeedUrls: url ? [url] : [] };
           saveSettings();
           void syncSeed(true);
-        },
-        getContribute: () => state.settings.contributeUps,
-        onContribute: (value) => {
-          state.settings = { ...state.settings, contributeUps: value };
-          saveSettings();
         },
         onRefresh: () => void refreshHot(true),
         onSyncSeed: () => void syncSeed(true)
