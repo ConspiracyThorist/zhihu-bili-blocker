@@ -10,7 +10,6 @@
   },
   "host_permissions": [
     "*://*.bilibili.com/*",
-    "https://zbb-ups.zbb-eaa69b.workers.dev/*",
     "https://api.zhihu.com/*",
     "https://www.zhihu.com/*"
   ],
