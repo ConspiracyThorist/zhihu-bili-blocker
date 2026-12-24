@@ -32,7 +32,6 @@ const banner = `// ==UserScript==
 // @connect      api.zhihu.com
 // @connect      www.zhihu.com
 // @connect      gh-proxy.com
-// @connect      workers.dev
 // @connect      fastly.jsdelivr.net
 // @connect      raw.githubusercontent.com
 // @license      MIT
